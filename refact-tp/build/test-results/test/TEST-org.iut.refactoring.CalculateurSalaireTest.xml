@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.iut.refactoring.CalculateurSalaireTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2025-11-05T11:47:20.032Z" hostname="CHOUBIDOU" time="0.045">
+  <properties/>
+  <testcase name="testSalaireStagiaire()" classname="org.iut.refactoring.CalculateurSalaireTest" time="0.029"/>
+  <testcase name="testSalaireChefDeProjet4Ans()" classname="org.iut.refactoring.CalculateurSalaireTest" time="0.003"/>
+  <testcase name="testBonusDeveloppeur()" classname="org.iut.refactoring.CalculateurSalaireTest" time="0.001"/>
+  <testcase name="testSalaireDeveloppeur6Ans()" classname="org.iut.refactoring.CalculateurSalaireTest" time="0.001"/>
+  <testcase name="testBonusChefDeProjet5Ans()" classname="org.iut.refactoring.CalculateurSalaireTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
