@@ -64,14 +64,14 @@ public class GestionPersonnel {
                 salaireFinal = salaireFinal * 1.15;
             }
             if (experience > 10) {
-                salaireFinal = salaireFinal * 1.05; // bonus
+                salaireFinal = salaireFinal * 1.05;
             }
         } else if (type.equals("CHEF DE PROJET")) {
             salaireFinal = salaireDeBase * 1.5;
             if (experience > 3) {
                 salaireFinal = salaireFinal * 1.1;
             }
-            salaireFinal = salaireFinal + 5000; // bonus
+            salaireFinal = salaireFinal + 5000;
         } else if (type.equals("STAGIAIRE")) {
             salaireFinal = salaireDeBase * 0.6;
             // Pas de bonus pour les stagiaires
@@ -115,24 +115,21 @@ public class GestionPersonnel {
         }
         logs.add(LocalDateTime.now() + " - Rapport généré: " + typeRapport);
     }
-    
-    public void avancementEmploye(String employeId, String newType) {
-        for (Object[] emp : employes) {
-            if (emp[0].equals(employeId)) {
-                emp[1] = newType;
-                
-                double baseSalary = (double) emp[3];
-                double nouveauSalaire = calculSalaire(employeId);
-                salairesEmployes.put(employeId, nouveauSalaire);
-                
-                logs.add(LocalDateTime.now() + " - Employé promu: " + emp[2]);
-                System.out.println("Employé promu avec succès!");
-                return;
-            }
+
+    public boolean avancementEmploye(String id, String nouveauType) {
+        Object[] emp = rechercherEmployeParId(id);
+        if (emp == null) {
+            System.out.println("ERREUR: impossible de trouver l'employé");
+            return false;
         }
-        System.out.println("ERREUR: impossible de trouver l'employé");
+
+        emp[1] = nouveauType; // on modifie bien le type
+        logs.add(LocalDateTime.now() + " - Employé promu: " + emp[2]);
+        System.out.println("Employé promu avec succès!");
+        return true;
     }
-    
+
+
     public ArrayList<Object[]> getEmployesParDivision(String division) {
         ArrayList<Object[]> resultat = new ArrayList<>();
         for (Object[] emp : employes) {
@@ -149,37 +146,45 @@ public class GestionPersonnel {
             System.out.println(log);
         }
     }
-    
-    public double calculBonusAnnuel(String employeId) {
-        Object[] emp = null;
-        for (Object[] e : employes) {
-            if (e[0].equals(employeId)) {
-                emp = e;
-                break;
-            }
-        } 
-        if (emp == null) return 0;
-        
+
+    public double calculBonusAnnuel(String id) {
+        Object[] emp = rechercherEmployeParId(id);
+        if (emp == null) {
+            System.out.println("ERREUR: impossible de trouver l'employé");
+            return 0;
+        }
+
         String type = (String) emp[1];
+        double salaireBase = (double) emp[3];
         int experience = (int) emp[4];
-        double salaireDeBase = (double) emp[3];
-        
+
         double bonus = 0;
-        if (type.equals("DEVELOPPEUR")) {
-            bonus = salaireDeBase * 0.1;
-            if (experience > 5) {
-                bonus = bonus * 1.5;
+
+        switch (type) {
+            case "CHEF DE PROJET" -> {
+                bonus = salaireBase * 0.2;
+                if (experience > 3) bonus *= 1.3;
             }
-        } else if (type.equals("CHEF DE PROJET")) {
-            bonus = salaireDeBase * 0.2;
-            if (experience > 3) {
-                bonus = bonus * 1.3;
+            case "DEVELOPPEUR" -> {
+                // les développeurs n’ont pas de bonus selon les règles actuelles
+                bonus = 0;
             }
-        } else if (type.equals("STAGIAIRE")) {
-            bonus = 0; // Pas de bonus
+            case "STAGIAIRE" -> bonus = 0;
+            default -> bonus = 0;
         }
         return bonus;
     }
+
+    private Object[] rechercherEmployeParId(String id) {
+        for (Object[] e : employes) {
+            if (e[0].equals(id)) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+
 }
 
 
