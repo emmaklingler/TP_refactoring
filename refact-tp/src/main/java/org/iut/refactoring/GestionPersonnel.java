@@ -8,6 +8,16 @@ public class GestionPersonnel {
 
     private final List<Employe> employes = new ArrayList<>();
     private final List<String> logs = new ArrayList<>();
+    private final ICalculateurSalaire calculateur;
+    private final List<IRapporteur> rapporteurs = new ArrayList<>();
+
+    public GestionPersonnel(ICalculateurSalaire calculateur) {
+        this.calculateur = calculateur;
+        rapporteurs.add(new RapporteurSalaire(calculateur));
+        rapporteurs.add(new RapporteurExperience());
+        rapporteurs.add(new RapporteurDivision());
+    }
+
 
     public void ajouteSalarie(String type, String nom, double salaireBase, int experience, String division) {
         String id = UUID.randomUUID().toString();
@@ -22,7 +32,7 @@ public class GestionPersonnel {
             System.out.println("ERREUR: impossible de trouver l'employé");
             return 0;
         }
-        return CalculateurSalaire.calculerSalaire(emp);
+        return calculateur.calculerSalaire(emp);
     }
 
     public double calculBonusAnnuel(String employeId) {
@@ -31,7 +41,7 @@ public class GestionPersonnel {
             System.out.println("ERREUR: impossible de trouver l'employé");
             return 0;
         }
-        return CalculateurSalaire.calculerBonus(emp);
+        return calculateur.calculerBonus(emp);
     }
 
     public boolean avancementEmploye(String id, String nouveauType) {
@@ -53,23 +63,18 @@ public class GestionPersonnel {
     }
 
     public void generationRapport(String typeRapport, String filtre) {
-        System.out.println("=== RAPPORT: " + typeRapport + " ===");
-        switch (typeRapport) {
-            case "SALAIRE" -> employes.stream()
-                    .filter(e -> filtre == null || filtre.isEmpty() || e.getDivision().equals(filtre))
-                    .forEach(e -> System.out.println(e.getNom() + ": " + calculSalaire(e.getId()) + " €"));
-            case "EXPERIENCE" -> employes.stream()
-                    .filter(e -> filtre == null || filtre.isEmpty() || e.getDivision().equals(filtre))
-                    .forEach(e -> System.out.println(e.getNom() + ": " + e.getExperience() + " années"));
-            case "DIVISION" -> {
-                Map<String, Long> compteurDivisions = employes.stream()
-                        .collect(Collectors.groupingBy(Employe::getDivision, Collectors.counting()));
-                compteurDivisions.forEach((div, nb) ->
-                        System.out.println(div + ": " + nb + " employés"));
-            }
-        }
-        logs.add(LocalDateTime.now() + " - Rapport généré: " + typeRapport);
+        rapporteurs.stream()
+                .filter(r -> r.getType().equalsIgnoreCase(typeRapport))
+                .findFirst()
+                .ifPresentOrElse(
+                        r -> {
+                            r.generer(employes, filtre);
+                            logs.add(LocalDateTime.now() + " - Rapport généré: " + typeRapport);
+                        },
+                        () -> System.out.println("Type de rapport inconnu : " + typeRapport)
+                );
     }
+
 
     private Employe rechercherEmployeParId(String id) {
         return employes.stream()
