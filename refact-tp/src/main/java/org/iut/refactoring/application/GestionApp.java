@@ -1,8 +1,12 @@
-package org.iut.refactoring;
+package org.iut.refactoring.application;
+
+import org.iut.refactoring.infrastructure.GestionPersonnel;
+import org.iut.refactoring.domain.CalculateurSalaire;
 
 class GestionApp {
     public static void main(String[] args) {
-        GestionPersonnel app = new GestionPersonnel();
+
+        GestionPersonnel app = new GestionPersonnel(new CalculateurSalaire());
 
         app.ajouteSalarie("DEVELOPPEUR", "Alice", 50000, 6, "IT");
         app.ajouteSalarie("CHEF DE PROJET", "Bob", 60000, 4, "RH");

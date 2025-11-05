@@ -1,4 +1,4 @@
-package org.iut.refactoring;
+package org.iut.refactoring.domain;
 
 public class Employe {
     private final String id;

@@ -1,5 +1,7 @@
 package org.iut.refactoring;
 
+import org.iut.refactoring.domain.Employe;
+import org.iut.refactoring.domain.RapporteurExperience;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;

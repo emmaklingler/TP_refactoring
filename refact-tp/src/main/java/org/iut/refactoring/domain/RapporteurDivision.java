@@ -1,4 +1,4 @@
-package org.iut.refactoring;
+package org.iut.refactoring.domain;
 
 import java.util.List;
 import java.util.Map;

@@ -1,5 +1,9 @@
 package org.iut.refactoring;
 
+import org.iut.refactoring.domain.CalculateurSalaire;
+import org.iut.refactoring.domain.Employe;
+import org.iut.refactoring.domain.ICalculateurSalaire;
+import org.iut.refactoring.domain.RapporteurSalaire;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.io.ByteArrayOutputStream;

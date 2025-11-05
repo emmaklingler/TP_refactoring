@@ -1,5 +1,6 @@
 package org.iut.refactoring;
 
+import org.iut.refactoring.domain.Employe;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

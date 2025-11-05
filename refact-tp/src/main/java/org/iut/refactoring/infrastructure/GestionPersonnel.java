@@ -1,4 +1,6 @@
-package org.iut.refactoring;
+package org.iut.refactoring.infrastructure;
+
+import org.iut.refactoring.domain.*;
 
 import java.util.*;
 import java.time.*;
@@ -26,23 +28,30 @@ public class GestionPersonnel {
         logs.add(LocalDateTime.now() + " - Ajout de l'employé: " + nom);
     }
 
+
     public double calculSalaire(String employeId) {
-        Employe emp = rechercherEmployeParId(employeId);
-        if (emp == null) {
-            System.out.println("ERREUR: impossible de trouver l'employé");
-            return 0;
-        }
-        return calculateur.calculerSalaire(emp);
+        return employes.stream()
+                .filter(e -> e.getId().equals(employeId))
+                .findFirst()
+                .map(calculateur::calculerSalaire)
+                .orElseGet(() -> {
+                    System.out.println("ERREUR: impossible de trouver l'employé");
+                    return 0.0;
+                });
     }
 
+
     public double calculBonusAnnuel(String employeId) {
-        Employe emp = rechercherEmployeParId(employeId);
-        if (emp == null) {
-            System.out.println("ERREUR: impossible de trouver l'employé");
-            return 0;
-        }
-        return calculateur.calculerBonus(emp);
+        return employes.stream()
+                .filter(e -> e.getId().equals(employeId))
+                .findFirst()
+                .map(calculateur::calculerBonus)
+                .orElseGet(() -> {
+                    System.out.println("ERREUR: impossible de trouver l'employé");
+                    return 0.0;
+                });
     }
+
 
     public boolean avancementEmploye(String id, String nouveauType) {
         Employe emp = rechercherEmployeParId(id);
@@ -65,14 +74,13 @@ public class GestionPersonnel {
     public void generationRapport(String typeRapport, String filtre) {
         rapporteurs.stream()
                 .filter(r -> r.getType().equalsIgnoreCase(typeRapport))
+                .peek(r -> logs.add(LocalDateTime.now() + " - Rapport généré: " + typeRapport))
                 .findFirst()
                 .ifPresentOrElse(
-                        r -> {
-                            r.generer(employes, filtre);
-                            logs.add(LocalDateTime.now() + " - Rapport généré: " + typeRapport);
-                        },
+                        r -> r.generer(employes, filtre),
                         () -> System.out.println("Type de rapport inconnu : " + typeRapport)
                 );
+
     }
 
 
